@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Weather App</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+
+    <style>
+        body{
+            font-family: Arial, sans-serif;
+        }.card{
+        width:600px;
+        height: 500px;
+        background: linear-gradient(skyblue,pink,lightgreen);
+        box-shadow:0px 0px 20px rgb(212, 138, 184);
+        text-align:center;
+        color:violet;
+        position:absolute;
+        left:25%;
+        }
+        .search{
+            display:flex;
+            justify-content:center;
+            margin-bottom:20px;
+        }
+
+        #search{
+            box-shadow: 0px 0px 20px rgb(189, 139, 47);
+            padding:10px;
+            border-radius:10px 0 0 10px;
+            width:50%;
+            border:none;
+            outline:none;
+        }
+
+        .fa-search{
+            background:blue;
+            color:white;
+            border-radius:0 10px 10px 0;
+            font-size:18px;
+            padding:10px 15px;
+            cursor:pointer;
+        }
+
+        .images img{
+            height:80px;
+            margin:15px 0;
+        }
+
+        .temperature{
+            font-size:32px;
+            font-family:cursive;
+            color:white;
+        }
+
+        .templates{
+            display:flex;
+            justify-content:center;
+            margin-top:20px;
+        }
+
+        .templates div{
+            padding:10px;
+            height:100px;
+            width:200px;
+            border-radius:15px;
+            margin:10px;
+            text-align:center;
+            line-height:100px;
+            font-size:20px;
+            color:white;
+            background:linear-gradient(lavender,cornflowerblue);
+        }
+
+        @media(max-width:668px){
+            .card{
+                width:95%;
+            }
+            #search{
+                width:70%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>Weather Report</h2>
+
+    <div class="search">
+        <input type="search" id="search" placeholder="Search city...">
+        <i class="fa fa-search"></i>
+    </div>
+
+    <div class="images">
+        <img src="cloudy.png" class="weather-icon">
+    </div>
+
+    <div class="temperature">-- °C</div>
+
+    <div class="templates">
+        <div class="humidity">Humidity: --%</div>
+        <div class="windspeed">Wind: -- km/hr</div>
+    </div>
+</div>
+
+<script>
+    const searchInput = document.querySelector("#search");
+    const searchIcon = document.querySelector(".fa-search");
+    const temperature = document.querySelector(".temperature");
+    const humidity = document.querySelector(".humidity");
+    const windspeed = document.querySelector(".windspeed");
+    const image = document.querySelector(".weather-icon");
+
+    const apiKey = "50b5ef7018139d12924741d0b29a786d";
+    const apiUrl = "https://api.openweathermap.org/data/2.5/weather?units=metric&q=";
+
+    searchIcon.addEventListener("click", () => {
+        if (searchInput.value.trim() !== "") {
+            weatherReport(searchInput.value);
+        }
+    });
+
+    function weatherReport(city) {
+        fetch(apiUrl + city + "&appid=" + apiKey)
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("City not found");
+                }
+                return response.json();
+            })
+            .then(data => {
+                temperature.innerHTML = Math.round(data.main.temp) + " °C";
+                humidity.innerHTML = "Humidity: " + data.main.humidity + "%";
+                windspeed.innerHTML = "Wind: " + data.wind.speed + " km/hr";
+
+                const weather = data.weather[0].main;
+
+                if (weather === "Clear") {
+                    image.src = "images/sunny.webp";
+                } else if (weather === "Clouds") {
+                    image.src = "images/cloudy.png";
+                } else if (weather === "Rain") {
+                    image.src = "images/rainy.png";
+                } else {
+                    image.src = "images/sunimage2.png";
+                }
+            })
+            .catch(() => {
+                alert("City not found!");
+            });
+    }
+</script>
+
+</body>
+</html>
